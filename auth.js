@@ -298,18 +298,6 @@ function showUserBar() {
         adminBtn.addEventListener('click', toggleAdminPanel);
         bar.appendChild(adminBtn);
 
-        const configBtn = document.createElement('button');
-        configBtn.className = 'auth-admin-link';
-        configBtn.textContent = 'Configuration';
-        configBtn.addEventListener('click', function() {
-            const panel = document.getElementById('configPanel');
-            if (panel) {
-                panel.open = !panel.open;
-                panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        });
-        bar.appendChild(configBtn);
-
         const tarifBtn = document.createElement('button');
         tarifBtn.className = 'auth-admin-link';
         tarifBtn.textContent = 'Tarifs';
