@@ -81,7 +81,8 @@ const BEXIO_IDS = {
     article_frais_emission: 10, // Frais d'emission du rapport CECB
     article_forfait_execution: 12, // Prise de mesure (pas de plans)
     tax_id: 28,                 // TVA 8.1%
-    unit_id: 3                   // 3 = forfait (ensemble)
+    unit_id: 3,                  // 3 = forfait (ensemble / "ens")
+    unit_id_heures: 2            // 2 = heures ("h")  [1 = "Stk"/pièce, 4 = "%ETP"]
 };
 
 const ETA_CONSULT_COORDS = { lat: 46.4571, lon: 6.3375 };
@@ -862,80 +863,81 @@ const PB_MESURES = [
     { id: 'im07', code: 'IM-07', label: 'Subvention CECB Plus (audit énergétique)',                     tarif_key: 'pb_dossier_im07', text_key: 'pb_pj_im07' }
 ];
 
-// Mandat complet « physique du bâtiment » selon le cahier des charges Arphybat (phases SIA 21→62).
-// Prix = heures × taux horaire. Heures par défaut et prestations recommandées selon le type de
-// bâtiment (1 = simple, 2 = moyen, 3 = complexe). `ty` = types où la prestation est pertinente.
+// Mandat « physique du bâtiment » selon le cahier des charges Arphybat (phases SIA 21→62).
+// CHAQUE PRESTATION se coche, se chiffre (heures × taux horaire) et peut être mise en option.
+// `h` = heures par défaut (éditables) ; `ty` = types de bâtiment où la prestation est recommandée
+// (cochée par défaut) — 1 = simple, 2 = moyen, 3 = complexe. La phase n'est qu'un regroupement.
 const PHYSBAT_TYPE_LABEL = { 1: 'simple', 2: 'moyen', 3: 'complexe' };
 const PHYSBAT_PHASES = [
-    { code: '21', key: 'p21', titre: 'Définition des objectifs / stratégie énergétique', livrable: 'Stratégie énergétique et objectifs définis', hours: { 1: 4, 2: 6, 3: 10 }, def: { 1: false, 2: true, 3: true },
+    { code: '21', key: 'p21', titre: 'Définition des objectifs / stratégie énergétique', livrable: 'Stratégie énergétique et objectifs définis',
       prestations: [
-        { t: 'Accompagnement à la définition de la stratégie énergétique sur la base des vecteurs énergétiques locaux', ty: [1, 2, 3] },
-        { t: 'Définition des obligations légales, objectifs énergétiques et variantes selon la loi cantonale sur l\'énergie (LVLEne/RLVLEne)', ty: [1, 2, 3] },
-        { t: 'Présentation des labels et accompagnement à leur choix', ty: [2, 3] },
-        { t: 'Recherche des subventions disponibles', ty: [1, 2, 3] },
-        { t: 'En cas de rénovation : établissement d\'un CECB® Plus (ou équivalent) et état des lieux de l\'enveloppe thermique', ty: [1, 2, 3] }
+        { t: 'Accompagnement à la définition de la stratégie énergétique sur la base des vecteurs énergétiques locaux', ty: [1, 2, 3], h: 2 },
+        { t: 'Définition des obligations légales, objectifs énergétiques et variantes selon la loi cantonale sur l\'énergie (LVLEne/RLVLEne)', ty: [1, 2, 3], h: 2 },
+        { t: 'Présentation des labels et accompagnement à leur choix', ty: [2, 3], h: 1 },
+        { t: 'Recherche des subventions disponibles', ty: [1, 2, 3], h: 1 },
+        { t: 'En cas de rénovation : établissement d\'un CECB® Plus (ou équivalent) et état des lieux de l\'enveloppe thermique', ty: [1, 2, 3], h: 2 }
       ] },
-    { code: '22', key: 'p22', titre: 'Études préliminaires', livrable: 'Équipe de mandataires constituée', hours: { 1: 0, 2: 2, 3: 4 }, def: { 1: false, 2: false, 3: true },
+    { code: '22', key: 'p22', titre: 'Études préliminaires', livrable: 'Équipe de mandataires constituée',
       prestations: [
-        { t: 'Accompagnement au choix des mandataires (projet complexe avec labellisation)', ty: [2, 3] }
+        { t: 'Accompagnement au choix des mandataires (projet complexe avec labellisation)', ty: [2, 3], h: 2 }
       ] },
-    { code: '31', key: 'p31', titre: 'Avant-projet', livrable: 'Avant-projet validé', hours: { 1: 6, 2: 10, 3: 16 }, def: { 1: true, 2: true, 3: true },
+    { code: '31', key: 'p31', titre: 'Avant-projet', livrable: 'Avant-projet validé',
       prestations: [
-        { t: 'Concept énergétique', ty: [1, 2, 3] },
-        { t: 'Définition de l\'enveloppe thermique', ty: [1, 2, 3] },
-        { t: 'Recommandation thermique, choix des matériaux et systèmes constructifs', ty: [1, 2, 3] },
-        { t: 'Recommandation sur le confort thermique (vitrages, protections solaires, inertie)', ty: [1, 2, 3] },
-        { t: 'Recommandation sur la ventilation (naturelle, mécanique)', ty: [2, 3] },
-        { t: 'Premiers bilans (énergétiques, énergie grise, etc.)', ty: [2, 3] }
+        { t: 'Concept énergétique', ty: [1, 2, 3], h: 4 },
+        { t: 'Définition de l\'enveloppe thermique', ty: [1, 2, 3], h: 2 },
+        { t: 'Recommandation thermique, choix des matériaux et systèmes constructifs', ty: [1, 2, 3], h: 2 },
+        { t: 'Recommandation sur le confort thermique (vitrages, protections solaires, inertie)', ty: [1, 2, 3], h: 2 },
+        { t: 'Recommandation sur la ventilation (naturelle, mécanique)', ty: [2, 3], h: 2 },
+        { t: 'Premiers bilans (énergétiques, énergie grise, etc.)', ty: [2, 3], h: 2 }
       ] },
-    { code: '32', key: 'p32', titre: 'Projet de l\'ouvrage', livrable: 'Projet validé', hours: { 1: 8, 2: 14, 3: 24 }, def: { 1: true, 2: true, 3: true },
+    { code: '32', key: 'p32', titre: 'Projet de l\'ouvrage', livrable: 'Projet validé',
       prestations: [
-        { t: 'Bilan énergétique selon SIA 380/1', ty: [1, 2, 3] },
-        { t: 'Choix et dimensionnement de l\'isolation', ty: [1, 2, 3] },
-        { t: 'Calcul / modélisation des ponts thermiques', ty: [2, 3] },
-        { t: 'Optimisation des vitrages et protections solaires', ty: [2, 3] },
-        { t: 'Contrôle du confort estival et hivernal (SIA 180, SIA 382)', ty: [2, 3] },
-        { t: 'Optimisation de la ventilation (naturelle et mécanique)', ty: [3] },
-        { t: 'Simulations thermiques dynamiques — STD (SIA 382/2)', ty: [3] },
-        { t: 'Calcul et simulation de la diffusion de vapeur et de l\'hygrométrie (SIA 180)', ty: [3] }
+        { t: 'Bilan énergétique selon SIA 380/1', ty: [1, 2, 3], h: 4 },
+        { t: 'Choix et dimensionnement de l\'isolation', ty: [1, 2, 3], h: 3 },
+        { t: 'Calcul / modélisation des ponts thermiques', ty: [2, 3], h: 3 },
+        { t: 'Optimisation des vitrages et protections solaires', ty: [2, 3], h: 2 },
+        { t: 'Contrôle du confort estival et hivernal (SIA 180, SIA 382)', ty: [2, 3], h: 3 },
+        { t: 'Optimisation de la ventilation (naturelle et mécanique)', ty: [3], h: 3 },
+        { t: 'Simulations thermiques dynamiques — STD (SIA 382/2)', ty: [3], h: 4 },
+        { t: 'Calcul et simulation de la diffusion de vapeur et de l\'hygrométrie (SIA 180)', ty: [3], h: 2 }
       ] },
-    { code: '33', key: 'p33', titre: 'Procédure de demande d\'autorisation', livrable: 'Mise à l\'enquête déposée', hours: { 1: 8, 2: 11, 3: 16 }, def: { 1: true, 2: true, 3: true },
+    { code: '33', key: 'p33', titre: 'Procédure de demande d\'autorisation (mise à l\'enquête)', livrable: 'Mise à l\'enquête déposée',
       prestations: [
-        { t: 'Bilan énergétique selon SIA 380/1', ty: [1, 2, 3] },
-        { t: 'Formulaires justificatifs de mise à l\'enquête EN-VD (EN-VD-2a/2b, 3, 4, 72)', ty: [1, 2, 3] },
-        { t: 'Concept énergétique pour l\'autorisation de construire (si demandé)', ty: [2, 3] },
-        { t: 'Échanges avec les autorités (canton et office de certification)', ty: [1, 2, 3] },
-        { t: 'Demandes de subventions', ty: [1, 2, 3] }
+        { t: 'Bilan énergétique selon SIA 380/1 en vue de l\'autorisation', ty: [1, 2, 3], h: 4 },
+        { t: 'Formulaires justificatifs de mise à l\'enquête EN-VD (EN-VD-2a/2b, 3, 4, 72)', ty: [1, 2, 3], h: 5 },
+        { t: 'Concept énergétique pour l\'autorisation de construire (si demandé)', ty: [2, 3], h: 2 },
+        { t: 'Échanges avec les autorités (canton et office de certification)', ty: [1, 2, 3], h: 2 },
+        { t: 'Demandes de subventions', ty: [1, 2, 3], h: 2 }
       ] },
-    { code: '41', key: 'p41', titre: 'Appel d\'offres', livrable: 'Adjudication réalisée', hours: { 1: 0, 2: 4, 3: 8 }, def: { 1: false, 2: true, 3: true },
+    { code: '41', key: 'p41', titre: 'Appel d\'offres', livrable: 'Adjudication réalisée',
       prestations: [
-        { t: 'Cahier des charges pour les soumissions (partie physique du bâtiment)', ty: [2, 3] },
-        { t: 'Analyse des offres et aide à l\'adjudication', ty: [2, 3] }
+        { t: 'Cahier des charges pour les soumissions (partie physique du bâtiment)', ty: [2, 3], h: 2 },
+        { t: 'Analyse des offres et aide à l\'adjudication', ty: [2, 3], h: 2 }
       ] },
-    { code: '51', key: 'p51', titre: 'Projet d\'exécution', livrable: 'Dossier d\'exécution validé', hours: { 1: 4, 2: 6, 3: 10 }, def: { 1: true, 2: true, 3: true },
+    { code: '51', key: 'p51', titre: 'Projet d\'exécution', livrable: 'Dossier d\'exécution validé',
       prestations: [
-        { t: 'Actualisation du dossier énergétique pour l\'exécution', ty: [1, 2, 3] },
-        { t: 'Analyse du projet d\'exécution sous l\'angle de la physique du bâtiment', ty: [2, 3] },
-        { t: 'Analyse des détails de construction', ty: [2, 3] }
+        { t: 'Actualisation du dossier énergétique pour l\'exécution', ty: [1, 2, 3], h: 2 },
+        { t: 'Analyse du projet d\'exécution sous l\'angle de la physique du bâtiment', ty: [2, 3], h: 2 },
+        { t: 'Analyse des détails de construction', ty: [2, 3], h: 2 }
       ] },
-    { code: '52', key: 'p52', titre: 'Exécution', livrable: 'Ouvrage réalisé conforme', hours: { 1: 4, 2: 8, 3: 16 }, def: { 1: true, 2: true, 3: true },
+    { code: '52', key: 'p52', titre: 'Exécution', livrable: 'Ouvrage réalisé conforme',
       prestations: [
-        { t: 'Suivi de chantier : contrôle des matériaux et validation des systèmes constructifs', ty: [1, 2, 3] },
-        { t: 'Suivi de l\'étanchéité à l\'air (planification du test Blow Door, analyse des résultats)', ty: [2, 3] }
+        { t: 'Suivi de chantier : contrôle des matériaux et validation des systèmes constructifs', ty: [1, 2, 3], h: 4 },
+        { t: 'Suivi de l\'étanchéité à l\'air (planification du test Blower Door, analyse des résultats)', ty: [], h: 4 }
       ] },
-    { code: '53', key: 'p53', titre: 'Mise en service / achèvement', livrable: 'Avis d\'achèvement déposé', hours: { 1: 3, 2: 5, 3: 8 }, def: { 1: true, 2: true, 3: true },
+    { code: '53', key: 'p53', titre: 'Mise en service / achèvement', livrable: 'Avis d\'achèvement déposé',
       prestations: [
-        { t: 'Mise à jour du dossier énergétique et compléments', ty: [1, 2, 3] },
-        { t: 'Avis d\'achèvement des travaux pour subventions', ty: [1, 2, 3] },
-        { t: 'Test de qualité de l\'air / contrôle des matériaux', ty: [3] }
+        { t: 'Mise à jour du dossier énergétique et compléments', ty: [1, 2, 3], h: 2 },
+        { t: 'Avis d\'achèvement des travaux pour subventions', ty: [1, 2, 3], h: 2 },
+        { t: 'Test de qualité de l\'air / contrôle des matériaux', ty: [3], h: 3 }
       ] },
-    { code: '61', key: 'p61', titre: 'Mise en service (garantie)', livrable: 'Commissioning réalisé', hours: { 1: 0, 2: 2, 3: 4 }, def: { 1: false, 2: false, 3: true },
+    { code: '61', key: 'p61', titre: 'Mise en service (garantie)', livrable: 'Commissioning réalisé',
       prestations: [
-        { t: 'Commissioning d\'enveloppe', ty: [2, 3] }
+        { t: 'Commissioning d\'enveloppe', ty: [2, 3], h: 3 }
       ] },
-    { code: '62', key: 'p62', titre: 'Exploitation (suivi 2 ans)', livrable: 'Installations optimisées', hours: { 1: 0, 2: 4, 3: 8 }, def: { 1: false, 2: false, 3: true },
+    { code: '62', key: 'p62', titre: 'Exploitation (suivi 2 ans)', livrable: 'Installations optimisées',
       prestations: [
-        { t: 'Accompagnement pour le suivi des 2 premières années de fonctionnement avec optimisation des installations techniques', ty: [2, 3] }
+        { t: 'Accompagnement pour le suivi des 2 premières années de fonctionnement avec optimisation des installations techniques', ty: [2, 3], h: 6 }
       ] }
 ];
 
@@ -1507,25 +1509,30 @@ function calculatePricing() {
         const lines = [];
         let total = 0;
         PHYSBAT_PHASES.forEach(p => {
-            const cb = document.getElementById(`physbat_phase_${p.key}`);
-            if (!cb || !cb.checked) return;
-            const opt = document.getElementById(`physbat_opt_${p.key}`)?.checked;
-            const optSuffix = opt ? ' (option)' : '';
-            // Phase 33 (mise à l'enquête) : forfait SRE OU à l'heure selon le choix utilisateur
-            if (p.code === '33' && maeForfait) {
-                const prix = Math.round((t.dossier_diren_base + t.dossier_diren_coef * sre) * cf);
-                lines.push({ label: `Phase 33 — ${p.titre} (forfait SRE)${optSuffix}`, value: `${prix} CHF${opt ? ' *' : ''}` });
-                if (!opt) total += prix;
-            } else {
-                const h = parseFloat(document.getElementById(`physbat_h_${p.key}`)?.value) || 0;
-                if (h > 0) {
-                    const prix = Math.round(h * taux);
-                    lines.push({ label: `Phase ${p.code} — ${p.titre} (${h} h)${optSuffix}`, value: `${prix} CHF${opt ? ' *' : ''}` });
-                    if (!opt) total += prix;
+            const isMae = p.code === '33';
+            // Mise à l'enquête (phase 33) en méthode forfait : un seul forfait si ≥ 1 prestation cochée
+            if (isMae && maeForfait) {
+                const anyChecked = p.prestations.some((pr, i) => document.getElementById(`pbpr_${p.key}_${i}`)?.checked);
+                if (anyChecked) {
+                    const prix = Math.round((t.dossier_diren_base + t.dossier_diren_coef * sre) * cf);
+                    lines.push({ label: `Phase 33 — Mise à l'enquête (forfait SRE)`, value: `${prix} CHF` });
+                    total += prix;
                 }
+            } else {
+                // Une ligne par prestation cochée (heures × taux)
+                p.prestations.forEach((pr, i) => {
+                    const cb = document.getElementById(`pbpr_${p.key}_${i}`);
+                    if (!cb || !cb.checked) return;
+                    const h = parseFloat(document.getElementById(`pbprh_${p.key}_${i}`)?.value) || 0;
+                    if (h <= 0) return;
+                    const opt = document.getElementById(`pbpropt_${p.key}_${i}`)?.checked;
+                    const prix = Math.round(h * taux);
+                    lines.push({ label: `P${p.code} — ${pr.t} (${h} h)${opt ? ' (option)' : ''}`, value: `${prix} CHF${opt ? ' *' : ''}` });
+                    if (!opt) total += prix;
+                });
             }
             // Mesures de subvention (Programme Bâtiment) rattachées à la phase 33
-            if (p.code === '33') {
+            if (isMae) {
                 PB_MESURES.forEach(m => {
                     const mcb = document.getElementById(`pb_m_${m.id}`);
                     if (!mcb || !mcb.checked) return;
@@ -1706,9 +1713,12 @@ function updatePricePreview() {
         html += `<div style="margin-bottom:8px;padding:6px 10px;background:#d3d3d3;border:1px solid #708090;border-radius:6px;font-size:12px;color:#36454f;font-weight:700">&#9888; Tarifs temporaires actifs — prochain devis uniquement <button onclick="clearTempTarifs()" style="margin-left:8px;font-size:11px;padding:2px 8px;border:1px solid #36454f;border-radius:3px;background:#fff;color:#36454f;cursor:pointer">Annuler</button></div>`;
     }
     html += `<div style="margin-bottom:8px"><span class="price-badge ${badgeClass}">${pricing.type}</span></div>`;
+    // Liste des lignes dans un conteneur scrollable (les totaux restent visibles dessous)
+    html += '<div class="price-lines">';
     pricing.lines.forEach(l => {
         html += `<div class="price-line"><span class="price-label">${l.label}</span><span class="price-value">${l.value}</span></div>`;
     });
+    html += '</div>';
     html += `<div class="price-total"><span>Total HT</span><span>${pricing.total} CHF</span></div>`;
     const tva = Math.round(pricing.total * 8.1) / 100;
     const ttc = Math.round((pricing.total + tva) * 100) / 100;
@@ -1716,7 +1726,10 @@ function updatePricePreview() {
     html += `<div class="price-total" style="margin-top:2px"><span>Total TTC</span><span>${ttc.toFixed(2)} CHF</span></div>`;
 
     const isAmo = pricing.type === 'AMO Energie';
-    if (!isAmo) {
+    const isPhysbat = pricing.type === 'Mandat Physique Batiment';
+    if (isPhysbat) {
+        // Prix à l'heure / forfait SRE — ni la distance ni la surface RegBL n'entrent dans le calcul
+    } else if (!isAmo) {
         if (!buildingData || !buildingData.garea) {
             html += `<div style="margin-top:8px;font-size:12px;color:#708090">Surface inconnue — prix indicatif (base uniquement)</div>`;
         }
@@ -1905,7 +1918,6 @@ async function createBexioQuote(formData, contactId, contactSubId) {
     let title = `${displayType} - ${adresse}, ${npa}, ${loc}`;
     if (title.length > 80) title = title.slice(0, 80).trim();  // Bexio : titre limité à 80 caractères
 
-    const positions = buildPositions(formData, type);
     const isCecbPlus = type === 'CECB Plus' || type === 'CECB Plus Transfert';
     const isAmo = type === 'AMO Energie';
     let footerKey;
@@ -1935,15 +1947,106 @@ async function createBexioQuote(formData, contactId, contactSubId) {
         mwst_type: BEXIO_IDS.mwst_type,
         currency_id: BEXIO_IDS.currency_id,
         language_id: BEXIO_IDS.language_id,
-        footer,
-        positions
+        footer
     };
+    if (contactSubId) payload.contact_sub_id = contactSubId;
 
-    if (contactSubId) {
-        payload.contact_sub_id = contactSubId;
+    // Mandat physique du b\u00E2timent : positions collectives (Sammelposition) \u2192 cr\u00E9ation multi-appels
+    if (type === 'Mandat Physique Batiment') {
+        return createBexioOfferPhysbat(payload, formData);
     }
 
+    payload.positions = buildPositions(formData, type);
     return bexioRequest('POST', '/2.0/kb_offer', payload);
+}
+
+// Cr\u00E9e une offre \u00AB Mandat physique du b\u00E2timent \u00BB avec des positions collectives (KbPositionSubposition).
+// Bexio n'accepte pas les sous-positions en cr\u00E9ation inline : il faut cr\u00E9er l'offre puis, pour chaque
+// phase, cr\u00E9er la sous-position et ses lignes enfants (parent_id). Plusieurs appels API s\u00E9quentiels.
+async function createBexioOfferPhysbat(payload, formData) {
+    const t = getActiveTarifs();
+    const taux = t.taux_horaire_physbat;
+    const ty = getPhysbatType();
+    const maeForfait = getMaeMethode() === 'forfait';
+    const sre = computeSre();
+    const cf = getDossierComplexFactor();
+    const bd = buildingData || {};
+    const adresse = formData.rue_batiment || formData.rue_facturation;
+    const npa = formData.npa_batiment || formData.npa_facturation;
+    const loc = formData.localite_batiment || formData.localite_facturation;
+
+    // En-t\u00EAte objet \u2014 1re position (top-level)
+    const buildingLines = [
+        `<strong>Mandat de physique du b\u00E2timent (cahier des charges Arphybat, phases SIA)</strong>`,
+        `- B\u00E2timent ${PHYSBAT_TYPE_LABEL[ty]} sous l'angle de la physique du b\u00E2timent`,
+        `- EGID n\u00B0${bd.egid || '\u2014'}`,
+        `- ${adresse}, CH ${npa}, ${loc}`
+    ];
+    if (bd.lparz) buildingLines.push(`- Parcelle n\u00B0${bd.lparz}`);
+    if (bd.gastw) buildingLines.push(`- ${bd.gastw} niveaux hors sol`);
+    if (bd.garea) buildingLines.push(`- Surface au sol ${bd.garea} m\u00B2`);
+    if (bd.gbauj) buildingLines.push(`- Ann\u00E9e de construction : ${bd.gbauj}`);
+
+    const offer = await bexioRequest('POST', '/2.0/kb_offer', Object.assign({}, payload, {
+        positions: [{ type: 'KbPositionText', text: buildingLines.join('<br>') }]
+    }));
+    const oid = offer.id;
+    const ep = '/2.0/kb_offer/' + oid;
+    addLog(`Offre #${offer.document_nr || oid} cr\u00E9\u00E9e \u2014 ajout des positions collectives...`, 'info');
+
+    const optionals = [];  // prestations optionnelles \u2192 groupe en fin d'offre
+
+    // Une sous-position (collective) par phase \u2014 TOUJOURS cr\u00E9\u00E9e (toutes les phases apparaissent)
+    for (const p of PHYSBAT_PHASES) {
+        const isMae = p.code === '33';
+        const subTitle = `Phase ${p.code} \u2014 ${p.titre}` + (p.livrable ? ` (Livrable : ${p.livrable})` : '');
+        const sub = await bexioRequest('POST', ep + '/kb_position_subposition', { text: subTitle, show_pos_nr: false });
+        const subId = sub.id;
+
+        if (isMae && maeForfait) {
+            const checked = p.prestations.filter((pr, i) => document.getElementById(`pbpr_${p.key}_${i}`)?.checked);
+            if (checked.length) {
+                const prix = Math.round((t.dossier_diren_base + t.dossier_diren_coef * sre) * cf);
+                const txt = ['Mise \u00E0 l\'enqu\u00EAte \u2014 forfait :'].concat(checked.map(pr => '- ' + pr.t)).join('<br>');
+                await bexioRequest('POST', ep + '/kb_position_custom', { amount: '1', unit_price: String(prix), unit_id: BEXIO_IDS.unit_id, tax_id: BEXIO_IDS.tax_id, text: txt, parent_id: subId });
+            }
+        } else {
+            for (let i = 0; i < p.prestations.length; i++) {
+                const pr = p.prestations[i];
+                const cb = document.getElementById(`pbpr_${p.key}_${i}`);
+                if (!cb || !cb.checked) continue;
+                const h = parseFloat(document.getElementById(`pbprh_${p.key}_${i}`)?.value) || 0;
+                if (h <= 0) continue;
+                const opt = document.getElementById(`pbpropt_${p.key}_${i}`)?.checked;
+                const child = { amount: String(h), unit_price: String(taux), unit_id: BEXIO_IDS.unit_id_heures, tax_id: BEXIO_IDS.tax_id, text: pr.t };
+                if (opt) optionals.push(Object.assign({ phase: p.code }, child));
+                else await bexioRequest('POST', ep + '/kb_position_custom', Object.assign({ parent_id: subId }, child));
+            }
+        }
+
+        // Mesures de subvention (Programme B\u00E2timent) \u2014 rattach\u00E9es \u00E0 la phase 33
+        if (isMae) {
+            const mes = PB_MESURES.filter(m => document.getElementById(`pb_m_${m.id}`)?.checked);
+            for (const m of mes) {
+                await bexioRequest('POST', ep + '/kb_position_custom', { amount: '1', unit_price: String(t[m.tarif_key] || 0), unit_id: BEXIO_IDS.unit_id, tax_id: BEXIO_IDS.tax_id, text: getText(m.text_key), parent_id: subId });
+            }
+        }
+    }
+
+    // Textes finaux (top-level)
+    await bexioRequest('POST', ep + '/kb_position_text', { text: getText('dossier_vd_non_incluses') });
+    await bexioRequest('POST', ep + '/kb_position_text', { text: getText('dossier_vd_responsabilite') });
+
+    // Groupe \u00AB Prestations optionnelles \u00BB en fin d'offre (non compris dans le total)
+    if (optionals.length) {
+        const sub = await bexioRequest('POST', ep + '/kb_position_subposition', { text: 'Prestations optionnelles (non comprises dans le total)', show_pos_nr: false, is_optional: true });
+        for (const c of optionals) {
+            await bexioRequest('POST', ep + '/kb_position_custom', { amount: c.amount, unit_price: c.unit_price, unit_id: c.unit_id, tax_id: BEXIO_IDS.tax_id, text: 'Phase ' + c.phase + ' \u2014 ' + c.text, parent_id: sub.id, is_optional: true });
+        }
+    }
+
+    addLog(`Positions collectives ajout\u00E9es \u00E0 l'offre #${offer.document_nr || oid}`, 'success');
+    return offer;
 }
 
 function buildPositions(formData, type) {
@@ -1976,9 +2079,7 @@ function buildPositions(formData, type) {
         return buildPositionsAmo(formData, bd, adresse, npa, loc);
     }
 
-    if (type === 'Mandat Physique Batiment') {
-        return buildPositionsPhysbat(formData, bd, adresse, npa, loc);
-    }
+    // (Mandat Physique Batiment : traité hors buildPositions, via createBexioOfferPhysbat — positions collectives)
 
     // Main position
     const pricing = calculatePricing();
@@ -2067,7 +2168,7 @@ function buildPositions(formData, type) {
             type: 'KbPositionCustom',
             amount: '1.5',
             unit_price: String(t.conseil_restitution_cecb_plus),
-            unit_id: 1,  // heures
+            unit_id: BEXIO_IDS.unit_id_heures,  // heures ("h")
             tax_id: BEXIO_IDS.tax_id,
             text: 'Conseils à la restitution du rapport CECB®Plus<br>- Lecture commentée du rapport de conseil'
         });
@@ -2192,7 +2293,7 @@ function buildPositions(formData, type) {
             type: 'KbPositionCustom',
             amount: '1.5',
             unit_price: String(getActiveTarifs().conseil_restitution_cecb_plus),
-            unit_id: 1,  // heures
+            unit_id: BEXIO_IDS.unit_id_heures,  // heures ("h")
             tax_id: BEXIO_IDS.tax_id,
             text: 'Conseils à la restitution du rapport CECB®Plus<br>- Lecture commentée du rapport de conseil'
         });
@@ -2264,8 +2365,16 @@ async function handleSubmit(e) {
         data.localite_batiment = data.localite_facturation;
     }
 
+    // S'assurer que les données RegBL (EGID, parcelle, surface…) sont chargées pour l'objet.
+    // Si l'adresse a été saisie sans déclencher la recherche RegBL, on la charge maintenant.
+    const bRue = data.rue_batiment, bNpa = data.npa_batiment, bLoc = data.localite_batiment;
+    if (bRue && bNpa && bLoc && (!buildingData || !buildingData.egid || buildingData.egid === '—')) {
+        addLog('Chargement des données RegBL (EGID) avant création du devis...', 'info');
+        try { await fetchBuildingData(bRue, bNpa, bLoc); } catch (e) { addLog('RegBL non disponible: ' + e.message, 'warning'); }
+    }
+
     // Avertir si la distance n'a pas été récupérée (hors Conseil Incitatif et AMO Énergie — pas de frais de déplacement)
-    if (data.type_certificat !== 'Conseil Incitatif' && data.type_certificat !== 'AMO Energie' && (distanceFetchFailed || cachedDistanceKm === 0)) {
+    if (data.type_certificat !== 'Conseil Incitatif' && data.type_certificat !== 'AMO Energie' && data.type_certificat !== 'Mandat Physique Batiment' && (distanceFetchFailed || cachedDistanceKm === 0)) {
         if (!confirm('La distance n\'a pas pu être calculée. Le prix ne comprend pas les frais de déplacement.\n\nCréer le devis quand même ?')) {
             submitBtn.disabled = false;
             submitBtn.textContent = 'Creer le devis dans Bexio';
@@ -2650,92 +2759,6 @@ function buildPositionsAmo(formData, bd, adresse, npa, loc) {
     return positions;
 }
 
-function buildPositionsPhysbat(formData, bd, adresse, npa, loc) {
-    const t = getActiveTarifs();
-    const taux = t.taux_horaire_physbat;
-    const ty = getPhysbatType();
-    const maeForfait = getMaeMethode() === 'forfait';
-    const sre = computeSre();
-    const cf = getDossierComplexFactor();
-    const positions = [];
-
-    // En-tête : objet + type de bâtiment
-    const buildingLines = [
-        `<strong>Mandat de physique du bâtiment (cahier des charges Arphybat, phases SIA)</strong>`,
-        `- Bâtiment ${PHYSBAT_TYPE_LABEL[ty]} sous l'angle de la physique du bâtiment`,
-        `- EGID n°${bd.egid || '—'}`,
-        `- ${adresse}, CH ${npa}, ${loc}`
-    ];
-    if (bd.lparz) buildingLines.push(`- Parcelle n°${bd.lparz}`);
-    if (bd.gastw) buildingLines.push(`- ${bd.gastw} niveaux hors sol`);
-    if (bd.garea) buildingLines.push(`- Surface au sol ${bd.garea} m²`);
-    if (bd.gbauj) buildingLines.push(`- Année de construction : ${bd.gbauj}`);
-    positions.push({ type: 'KbPositionText', text: buildingLines.join('<br>') });
-
-    // Une position par phase cochée
-    PHYSBAT_PHASES.forEach(p => {
-        const cb = document.getElementById(`physbat_phase_${p.key}`);
-        if (!cb || !cb.checked) return;
-        const opt = document.getElementById(`physbat_opt_${p.key}`)?.checked;
-        const presta = p.prestations.filter(pr => pr.ty.includes(ty));
-        const lines = [`<strong>Phase ${p.code} — ${p.titre}</strong>`];
-        if (p.livrable) lines.push(`<em>Livrable : ${p.livrable}</em>`);
-        presta.forEach(pr => lines.push(`- ${pr.t}`));
-
-        if (p.code === '33' && maeForfait) {
-            // Mise à l'enquête facturée au forfait (base + coef × SRE × complexité)
-            const prix = Math.round((t.dossier_diren_base + t.dossier_diren_coef * sre) * cf);
-            const pos33 = {
-                type: 'KbPositionCustom',
-                amount: '1',
-                unit_price: String(prix),
-                unit_id: BEXIO_IDS.unit_id,
-                tax_id: BEXIO_IDS.tax_id,
-                text: lines.join('<br>')
-            };
-            if (opt) pos33.is_optional = true;
-            positions.push(pos33);
-        } else {
-            const h = parseFloat(document.getElementById(`physbat_h_${p.key}`)?.value) || 0;
-            if (h > 0) {
-                const posH = {
-                    type: 'KbPositionCustom',
-                    amount: String(h),
-                    unit_price: String(taux),
-                    unit_id: 1,  // heures
-                    tax_id: BEXIO_IDS.tax_id,
-                    text: lines.join('<br>')
-                };
-                if (opt) posH.is_optional = true;
-                positions.push(posH);
-            }
-        }
-
-        // Mesures de subvention (Programme Bâtiment) rattachées à la phase 33
-        if (p.code === '33') {
-            const mesChecked = PB_MESURES.filter(m => document.getElementById(`pb_m_${m.id}`)?.checked);
-            if (mesChecked.length) {
-                positions.push({ type: 'KbPositionText', text: getText('dossier_vd_subvention') });
-                mesChecked.forEach(m => {
-                    positions.push({
-                        type: 'KbPositionCustom',
-                        amount: '1',
-                        unit_price: String(t[m.tarif_key] || 0),
-                        unit_id: BEXIO_IDS.unit_id,
-                        tax_id: BEXIO_IDS.tax_id,
-                        text: getText(m.text_key)
-                    });
-                });
-            }
-        }
-    });
-
-    positions.push({ type: 'KbPositionText', text: getText('dossier_vd_non_incluses') });
-    positions.push({ type: 'KbPositionText', text: getText('dossier_vd_responsabilite') });
-
-    return positions;
-}
-
 function renderPbMesures() {
     const el = document.getElementById('pbMesures');
     if (!el) return;
@@ -2760,59 +2783,38 @@ function renderPhysbatPhases() {
     if (!el) return;
     const ty = getPhysbatType();
     el.innerHTML = PHYSBAT_PHASES.map(p => {
-        const presta = p.prestations.filter(pr => pr.ty.includes(ty));
-        const bullets = presta.map(pr => `<li>${escapeHtml(pr.t)}</li>`).join('');
-        const livrableHtml = p.livrable ? `<div class="livrable">Livrable : ${escapeHtml(p.livrable)}</div>` : '';
-        const checked = p.def[ty] ? 'checked' : '';
-        const hrs = p.hours[ty] || 0;
+        const livrableHtml = p.livrable ? `<span class="physbat-livrable">Livrable : ${escapeHtml(p.livrable)}</span>` : '';
+        const rows = p.prestations.map((pr, i) => {
+            const checked = pr.ty.includes(ty) ? 'checked' : '';
+            const isMae = p.code === '33';
+            const tip = `Phase ${p.code} — ${p.titre}` + (p.livrable ? ` · Livrable : ${p.livrable}` : '') + `\n\n${pr.t}`;
+            return `
+                <div class="physbat-presta" title="${escapeHtml(tip)}">
+                    <input type="checkbox" id="pbpr_${p.key}_${i}" ${checked}>
+                    <label for="pbpr_${p.key}_${i}" class="physbat-presta-label" title="${escapeHtml(tip)}">${escapeHtml(pr.t)}</label>
+                    <input type="number" id="pbprh_${p.key}_${i}" value="${pr.h}" min="0" step="0.5" class="physbat-h" title="Heures"${isMae ? ' data-mae="1"' : ''}>
+                    <span class="physbat-h-unit">h</span>
+                    <label class="physbat-opt-lbl" title="Position optionnelle (non comptée dans le total)">
+                        <input type="checkbox" id="pbpropt_${p.key}_${i}"> opt.
+                    </label>
+                </div>`;
+        }).join('');
         return `
-            <div class="amo-phase-item" data-phase-key="${p.key}">
-                <div class="amo-phase-header">
-                    <input type="checkbox" id="physbat_phase_${p.key}" ${checked}>
-                    <span class="amo-phase-title">Phase ${p.code} — ${escapeHtml(p.titre)}</span>
-                    <label class="amo-phase-opt" title="Heures estimées pour cette phase">
-                        <input type="number" id="physbat_h_${p.key}" value="${hrs}" min="0" step="0.5" style="width:60px">
-                        <span>h</span>
-                    </label>
-                    <label class="amo-phase-opt" title="Position optionnelle (non comptée dans le total)">
-                        <input type="checkbox" id="physbat_opt_${p.key}">
-                        <span>option</span>
-                    </label>
-                    <span class="amo-phase-toggle">▶</span>
-                </div>
-                <div class="amo-phase-body">
-                    ${livrableHtml}
-                    <ul>${bullets}</ul>
-                </div>
+            <div class="physbat-phase">
+                <div class="physbat-phase-title">Phase ${p.code} — ${escapeHtml(p.titre)} ${livrableHtml}</div>
+                <div class="physbat-presta-list">${rows}</div>
             </div>`;
     }).join('');
 
-    el.querySelectorAll('.amo-phase-header').forEach(h => {
-        h.addEventListener('click', (e) => {
-            if (e.target.tagName === 'INPUT' || e.target.closest('.amo-phase-opt')) return;
-            h.parentElement.classList.toggle('open');
+    // Écouteurs de prix sur tous les champs prestation
+    PHYSBAT_PHASES.forEach(p => {
+        p.prestations.forEach((pr, i) => {
+            ['pbpr', 'pbprh', 'pbpropt'].forEach(prefix => {
+                const elx = document.getElementById(`${prefix}_${p.key}_${i}`);
+                if (elx) elx.addEventListener(prefix === 'pbprh' ? 'input' : 'change', updatePricePreview);
+            });
         });
     });
-    // (Re)brancher les écouteurs de prix sur les champs nouvellement rendus
-    PHYSBAT_PHASES.forEach(p => {
-        const cb = document.getElementById(`physbat_phase_${p.key}`);
-        if (cb) cb.addEventListener('change', updatePricePreview);
-        const hi = document.getElementById(`physbat_h_${p.key}`);
-        if (hi) hi.addEventListener('input', updatePricePreview);
-        const opt = document.getElementById(`physbat_opt_${p.key}`);
-        if (opt) opt.addEventListener('change', updatePricePreview);
-    });
-    // Phase 33 (mise à l'enquête) : pilote l'affichage de la méthode de calcul + sous-liste subvention
-    const cb33 = document.getElementById('physbat_phase_p33');
-    const togglePhase33 = () => {
-        const on = cb33 && cb33.checked;
-        const maeGrp = document.getElementById('maeMethodeGroup');
-        const pbGrp = document.getElementById('pbMesuresGroup');
-        if (maeGrp) maeGrp.style.display = on ? '' : 'none';
-        if (pbGrp) pbGrp.style.display = on ? '' : 'none';
-    };
-    if (cb33) cb33.addEventListener('change', togglePhase33);
-    togglePhase33();
 }
 
 // ==========================================

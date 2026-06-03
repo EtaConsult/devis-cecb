@@ -344,13 +344,7 @@
                             <span class="field-hint">Définit les phases recommandées et les heures par défaut. Changer le type réinitialise les heures.</span>
                         </div>
 
-                        <div class="form-group">
-                            <label>Phases du mandat (cahier des charges Arphybat)</label>
-                            <span class="field-hint">Cocher les phases à couvrir et ajuster les heures. La mise à l'enquête = phase 33. Prix = heures × taux horaire (éditable dans Tarifs).</span>
-                            <div id="physbatPhases" class="amo-phases"></div>
-                        </div>
-
-                        <!-- Méthode de calcul de la mise à l'enquête (phase 33) — visible si phase 33 cochée -->
+                        <!-- SRE + méthode de calcul de la mise à l'enquête (phase 33) — affichés avant les phases -->
                         <div class="form-group" id="maeMethodeGroup">
                             <label for="physbat_mae_methode">Mise à l'enquête (phase 33) — méthode de calcul</label>
                             <select id="physbat_mae_methode" name="physbat_mae_methode">
@@ -375,6 +369,12 @@
                                     <span class="field-hint">Facteur multiplicateur (éditable dans Tarifs) appliqué au forfait de mise à l'enquête.</span>
                                 </div>
                             </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Phases du mandat (cahier des charges Arphybat)</label>
+                            <span class="field-hint">Cocher les phases à couvrir et ajuster les heures. La mise à l'enquête = phase 33. Prix = heures × taux horaire (éditable dans Tarifs).</span>
+                            <div id="physbatPhases" class="amo-phases"></div>
                         </div>
 
                         <!-- Mesures Programme Bâtiment (subvention) — rattachées à la phase 33 -->

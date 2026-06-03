@@ -42,6 +42,14 @@ GOOGLE_MAPS_API_KEY = ENV.get("GOOGLE_MAPS_API_KEY", "")
 class DevisHandler(http.server.SimpleHTTPRequestHandler):
     """Gestionnaire HTTP: fichiers statiques + proxy Bexio"""
 
+    def end_headers(self):
+        # Empeche la mise en cache des fichiers statiques (HTML/CSS/JS) cote navigateur
+        # -> la derniere version est toujours servie sans rechargement force.
+        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+        self.send_header("Pragma", "no-cache")
+        self.send_header("Expires", "0")
+        super().end_headers()
+
     def do_GET(self):
         if self.path == "/api/health":
             self._health_check()
