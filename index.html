@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Devis CECB — Eta Consult</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=blueprint1">
 </head>
 <body>
     <nav class="main-nav">
@@ -21,51 +21,21 @@
             <p class="subtitle">Generateur de devis CECB, CECB Plus et Conseil Incitatif pour Bexio</p>
         </div>
 
-        <!-- Config (collapsible) -->
-        <details class="config-panel" id="configPanel">
-            <summary>Configuration</summary>
-            <div class="config-body">
-                <div class="form-group">
-                    <label for="proxyUrl">URL du proxy (Script Runner)</label>
-                    <input type="text" id="proxyUrl" placeholder="https://etaconsult.pythonanywhere.com">
-                    <span class="field-hint">Si renseigne, les appels Bexio passent par le proxy (necessaire sur GitHub Pages). Laisser vide pour appel direct.</span>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label for="bexioToken">Token API Bexio (appel direct uniquement)</label>
-                        <input type="password" id="bexioToken" placeholder="Votre token Bexio...">
-                    </div>
-                    <div class="form-group">
-                        <label for="googleKey">Cle API Google (distance, optionnel)</label>
-                        <input type="password" id="googleKey" placeholder="AIza...">
-                    </div>
-                </div>
-                <div class="config-actions">
-                    <button class="btn btn-sm" onclick="saveConfig()">Sauvegarder</button>
-                    <span class="config-status" id="configStatus"></span>
-                </div>
-            </div>
-        </details>
+        <!-- Config supprimee — token gere dans .env -->
 
         <!-- Tariff management panel -->
         <details class="config-panel" id="tarifPanel">
             <summary>Tarifs et parametres de calcul</summary>
             <div class="config-body">
                 <div class="tarif-grid" id="tarifGrid"></div>
-                <div class="checkbox-row" style="margin:12px 0">
-                    <input type="checkbox" id="tarifOneShot">
-                    <label for="tarifOneShot">Appliquer uniquement au prochain devis (temporaire)</label>
-                </div>
+                <p style="font-size:12px;color:#5a6b7a;margin:8px 0">Les modifications sont temporaires jusqu'a la sauvegarde.</p>
                 <div class="config-actions">
-                    <button class="btn btn-sm" onclick="saveTarifs()">Sauvegarder les tarifs</button>
-                    <button class="btn btn-sm" style="background:#C2410C;display:none" id="cancelTempTarifs" onclick="clearTempTarifs()">Annuler tarifs temporaires</button>
-                    <button class="btn btn-sm" style="background:#64748B" onclick="resetTarifs()">Reinitialiser</button>
+                    <button class="btn btn-sm" onclick="saveTarifs()">Sauvegarder (permanent)</button>
+                    <button class="btn btn-sm" style="background:#2F6690;display:none" id="cancelTempTarifs" onclick="clearTempTarifs()">Annuler modifications</button>
+                    <button class="btn btn-sm" style="background:#2F6690" onclick="resetTarifs()">Reinitialiser</button>
                     <span class="config-status" id="tarifStatus"></span>
                 </div>
-                <div style="margin-top:16px">
-                    <h3 style="font-size:14px;color:#334155;margin:0 0 8px">Historique des modifications</h3>
-                    <div id="tarifHistory"></div>
-                </div>
+                <!-- Historique des modifications → onglet Historique -->
             </div>
         </details>
 
@@ -90,34 +60,41 @@
                             <input type="text" id="nom_entreprise" name="nom_entreprise">
                         </div>
 
-                        <div class="form-group">
-                            <label for="appellation">Appellation <span class="req">*</span></label>
-                            <select id="appellation" name="appellation">
-                                <option value="Mme">Madame</option>
-                                <option value="M.">Monsieur</option>
-                                <option value="Mx">Neutre</option>
-                            </select>
+                        <div class="checkbox-row hidden" id="group_ajouter_personne">
+                            <input type="checkbox" id="ajouter_personne" name="ajouter_personne" checked>
+                            <label for="ajouter_personne">Ajouter une personne de contact</label>
                         </div>
 
-                        <div class="row">
+                        <div id="personneContactFields">
                             <div class="form-group">
-                                <label for="nom_famille">Nom de famille <span class="req">*</span></label>
-                                <input type="text" id="nom_famille" name="nom_famille" required>
+                                <label for="appellation">Appellation <span class="req">*</span></label>
+                                <select id="appellation" name="appellation">
+                                    <option value="Mme">Madame</option>
+                                    <option value="M.">Monsieur</option>
+                                    <option value="Mx">Neutre</option>
+                                </select>
                             </div>
-                            <div class="form-group">
-                                <label for="prenom">Prenom <span class="req">*</span></label>
-                                <input type="text" id="prenom" name="prenom" required>
-                            </div>
-                        </div>
 
-                        <div class="row">
-                            <div class="form-group">
-                                <label for="email">Email <span class="req">*</span></label>
-                                <input type="email" id="email" name="email" required>
+                            <div class="row">
+                                <div class="form-group">
+                                    <label for="nom_famille">Nom de famille <span class="req">*</span></label>
+                                    <input type="text" id="nom_famille" name="nom_famille" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="prenom">Prenom <span class="req">*</span></label>
+                                    <input type="text" id="prenom" name="prenom" required>
+                                </div>
                             </div>
-                            <div class="form-group">
-                                <label for="telephone">Telephone</label>
-                                <input type="tel" id="telephone" name="telephone" placeholder="+41 79 123 45 67">
+
+                            <div class="row">
+                                <div class="form-group">
+                                    <label for="email">Email <span class="req">*</span></label>
+                                    <input type="email" id="email" name="email" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="telephone">Telephone</label>
+                                    <input type="tel" id="telephone" name="telephone" placeholder="+41 79 123 45 67">
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -186,8 +163,23 @@
                             <select id="type_certificat" name="type_certificat">
                                 <option value="CECB">CECB</option>
                                 <option value="CECB Plus">CECB Plus</option>
+                                <option value="CECB Plus Transfert">CECB Plus avec transfert</option>
+                                <option value="Transfert CECB">Transfert et mise a jour CECB</option>
                                 <option value="Conseil Incitatif">Conseil Incitatif</option>
+                                <option value="AMO Energie">AMO Énergie</option>
+                                <option value="Mandat Physique Batiment">Physique du bâtiment / Mise à l'enquête (SIA)</option>
                             </select>
+                        </div>
+
+                        <div class="form-group" id="rabaisGroup" style="display:none">
+                            <label for="rabais_transfert">Rabais sur le CECB (%)</label>
+                            <input type="number" id="rabais_transfert" name="rabais_transfert" min="0" max="100" value="0" step="5">
+                            <span class="field-hint">Pourcentage de rabais applique au prix CECB pour le transfert.</span>
+                        </div>
+
+                        <div class="checkbox-row" id="subventionGroup" style="display:none">
+                            <input type="checkbox" id="inclure_subvention" name="inclure_subvention" checked>
+                            <label for="inclure_subvention">Inclure la demande de subvention IM-07</label>
                         </div>
 
                         <div class="form-group">
@@ -244,10 +236,161 @@
                         </div>
                     </div>
 
+                    <!-- SECTION: AMO Énergie (conditionnelle) -->
+                    <div class="section" id="amoSection" style="display:none">
+                        <div class="section-title">Accompagnement AMO Énergie</div>
+
+                        <div class="row">
+                            <div class="form-group">
+                                <label for="amo_variante_num">Variante CECB+ retenue</label>
+                                <select id="amo_variante_num" name="amo_variante_num">
+                                    <option value="1">Variante 1</option>
+                                    <option value="2" selected>Variante 2</option>
+                                    <option value="3">Variante 3</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="amo_variante_nom">Nom personnalisé de la variante</label>
+                                <input type="text" id="amo_variante_nom" name="amo_variante_nom" placeholder="ex: Rénovation performante PAC + PV">
+                                <span class="field-hint">Affiché : « Variante N : [nom] ». Laisser vide pour afficher seulement « Variante N ».</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="amo_date_cecb_plus">Date du CECB+</label>
+                            <input type="date" id="amo_date_cecb_plus" name="amo_date_cecb_plus">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="amo_montant_b">Montant B (CHF HT) <span class="req">*</span></label>
+                            <input type="number" id="amo_montant_b" name="amo_montant_b" min="0" step="1000" placeholder="ex: 164000">
+                            <span class="field-hint">Coût des travaux effectifs HT, hors échafaudage, divers et imprévus. Le taux effectif est calculé automatiquement selon les phases cochées et une régression sur le Montant B (cf. Aperçu du prix).</span>
+                        </div>
+
+                        <div class="row">
+                            <div class="form-group">
+                                <label for="amo_type_renovation">Type de rénovation</label>
+                                <select id="amo_type_renovation" name="amo_type_renovation">
+                                    <option value="partielle">Rénovation partielle</option>
+                                    <option value="globale">Rénovation globale</option>
+                                    <option value="neuf">Neuf / transformation lourde</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="amo_categorie">Catégorie subvention AMO (info)</label>
+                                <select id="amo_categorie" name="amo_categorie">
+                                    <option value="individuelle">Habitation individuelle (plafond 4'000.-)</option>
+                                    <option value="autres" selected>Autres catégories (plafond 8'000.-)</option>
+                                    <option value="communal">Bâtiments communaux (plafond 12'000.-)</option>
+                                </select>
+                                <span class="field-hint">À titre informatif, mentionné dans le devis.</span>
+                            </div>
+                        </div>
+
+                        <!-- Travaux — structure CECB+ (CATEGORIES) -->
+                        <div class="form-group">
+                            <label>Travaux prévus (référentiel CECB+)</label>
+                            <span class="field-hint">Cocher chaque travail applicable ; sélectionner la variante de texte via le menu déroulant.</span>
+                            <div id="amoTravaux" class="amo-travaux"></div>
+                        </div>
+
+                        <!-- Phases du cahier des charges -->
+                        <div class="form-group">
+                            <label>Phases du mandat AMO (cahier des charges DGE 4.5_2026)</label>
+                            <span class="field-hint">Par défaut, phases post-CECB+ (5 à 10). Phases amont cochables si l'AMO intervient dès le début.</span>
+                            <div id="amoPhases" class="amo-phases"></div>
+                        </div>
+
+                        <!-- Demandes de subvention -->
+                        <div class="form-group">
+                            <label>Demandes de subvention à inclure</label>
+                            <div id="amoSubventions" class="amo-checklist"></div>
+                        </div>
+
+                        <!-- Mise à jour CECB après travaux -->
+                        <div class="form-group">
+                            <div class="checkbox-row">
+                                <input type="checkbox" id="amo_maj_cecb" name="amo_maj_cecb">
+                                <label for="amo_maj_cecb">Inclure la mise à jour du rapport CECB après travaux</label>
+                            </div>
+                            <div id="amoMajCecbGroup" style="display:none;margin-top:8px">
+                                <div class="row">
+                                    <div class="form-group">
+                                        <label for="amo_maj_cecb_rabais">Rabais MAJ CECB (%)</label>
+                                        <input type="number" id="amo_maj_cecb_rabais" name="amo_maj_cecb_rabais" min="0" max="100" step="5" value="100">
+                                        <span class="field-hint">100% = offert (promo), 0% = plein tarif.</span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>&nbsp;</label>
+                                        <div style="color:#5a6b7a;font-size:13px;padding-top:8px">
+                                            + Frais mise à jour plateforme CECB (30.-)
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION: Physique du bâtiment / Mise à l'enquête (conditionnelle) -->
+                    <div class="section" id="physbatSection" style="display:none">
+                        <div class="section-title">Physique du bâtiment / Mise à l'enquête (Arphybat — phases SIA)</div>
+
+                        <div class="form-group">
+                            <label for="physbat_type">Type de bâtiment (Arphybat)</label>
+                            <select id="physbat_type" name="physbat_type">
+                                <option value="1">1 — Bâtiment simple</option>
+                                <option value="2" selected>2 — Bâtiment moyen</option>
+                                <option value="3">3 — Bâtiment complexe</option>
+                            </select>
+                            <span class="field-hint">Définit les phases recommandées et les heures par défaut. Changer le type réinitialise les heures.</span>
+                        </div>
+
+                        <!-- SRE + méthode de calcul de la mise à l'enquête (phase 33) — affichés avant les phases -->
+                        <div class="form-group" id="maeMethodeGroup">
+                            <label for="physbat_mae_methode">Mise à l'enquête (phase 33) — méthode de calcul</label>
+                            <select id="physbat_mae_methode" name="physbat_mae_methode">
+                                <option value="heures">À l'heure (heures × taux horaire)</option>
+                                <option value="forfait">Forfait (base + coef × SRE × complexité)</option>
+                            </select>
+                            <span class="field-hint">Choix de tarification spécifique à la mise à l'enquête.</span>
+
+                            <div id="maeForfaitGroup" style="display:none;margin-top:8px">
+                                <div class="form-group">
+                                    <label for="dossier_sre">SRE connue (m²) — optionnel</label>
+                                    <input type="number" id="dossier_sre" name="dossier_sre" min="0" step="1" placeholder="laisser vide pour estimer depuis le RegBL">
+                                    <span class="field-hint">Si la SRE est connue (p. ex. issue du CECB+), la saisir ici ; elle prime sur l'estimation (étages × surface au sol).</span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="dossier_complexite">Complexité du bâtiment (facteur forfait)</label>
+                                    <select id="dossier_complexite" name="dossier_complexite">
+                                        <option value="simple">Bâtiment simple</option>
+                                        <option value="moyen" selected>Bâtiment moyen</option>
+                                        <option value="complexe">Bâtiment complexe (labellisation, STD, ponts thermiques…)</option>
+                                    </select>
+                                    <span class="field-hint">Facteur multiplicateur (éditable dans Tarifs) appliqué au forfait de mise à l'enquête.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Phases du mandat (cahier des charges Arphybat)</label>
+                            <span class="field-hint">Cocher les phases à couvrir et ajuster les heures. La mise à l'enquête = phase 33. Prix = heures × taux horaire (éditable dans Tarifs).</span>
+                            <div id="physbatPhases" class="amo-phases"></div>
+                        </div>
+
+                        <!-- Mesures Programme Bâtiment (subvention) — rattachées à la phase 33 -->
+                        <div class="form-group" id="pbMesuresGroup">
+                            <label>Demande de subvention — mesures Programme Bâtiment à inclure</label>
+                            <span class="field-hint">Selon les travaux prévus (rattaché à la phase 33). Chaque mesure a son forfait de montage (éditable dans Tarifs) et rappelle au mandant les pièces jointes requises (éditables dans Textes).</span>
+                            <div id="pbMesures" class="amo-checklist"></div>
+                        </div>
+                    </div>
+
                     <!-- Buttons -->
                     <div class="button-row">
                         <button type="button" class="btn btn-secondary" onclick="resetForm()">Reinitialiser</button>
-                        <button type="button" class="btn btn-sm" style="background:#6366F1" onclick="saveDraft()">Sauvegarder brouillon</button>
+                        <button type="button" class="btn btn-sm" style="background:#2F6690" onclick="saveDraft()">Sauvegarder brouillon</button>
+                        <button type="button" class="btn btn-sm" onclick="displayRegBL()">Afficher RegBL</button>
+                        <button type="button" class="btn btn-sm" style="background:#2F6690" onclick="openMaps3D()">Vue 3D</button>
                         <button type="submit" class="btn btn-primary" id="submitBtn">Creer le devis</button>
                     </div>
                 </form>
@@ -267,7 +410,7 @@
                 <div class="preview-card">
                     <h2>Brouillons</h2>
                     <div id="draftsList" class="drafts-body">
-                        <div style="color:#94A3B8;font-size:13px">Aucun brouillon</div>
+                        <div style="color:#5a6b7a;font-size:13px">Aucun brouillon</div>
                     </div>
                 </div>
 
@@ -293,19 +436,22 @@
     <!-- ═══════════════ VIEW: HISTORY ═══════════════ -->
     <div class="container" id="view-history" style="display:none">
         <div class="hero">
-            <h1>Historique des devis</h1>
-            <p class="subtitle">Soumissions enregistrees localement</p>
+            <h1>Historique</h1>
+            <p class="subtitle">Soumissions et modifications de tarifs</p>
         </div>
 
+        <h2 style="margin:24px 0 12px">Devis soumis</h2>
         <div class="history-actions">
             <button class="btn btn-sm" onclick="exportHistoryCSV()">Exporter CSV</button>
-            <button class="btn btn-sm" style="background:#DC2626" onclick="clearHistory()">Vider l'historique</button>
+            <button class="btn btn-sm" style="background:#2F6690" onclick="clearHistory()">Vider l'historique</button>
             <span id="historyCount" class="config-status"></span>
         </div>
-
         <div id="historyTable" class="history-container">
             <div class="price-placeholder">Aucune soumission enregistree</div>
         </div>
+
+        <h2 style="margin:32px 0 12px">Modifications de tarifs</h2>
+        <div id="tarifHistory"></div>
     </div>
 
     <!-- ═══════════════ VIEW: TEXTS (Admin) ═══════════════ -->
@@ -324,7 +470,7 @@
         <div id="textsStatus" class="config-status" style="text-align:center;margin-top:12px"></div>
     </div>
 
-    <script src="auth.js"></script>
-    <script src="app.js"></script>
+    <script src="auth.js?v=amo10"></script>
+    <script src="app.js?v=amo10"></script>
 </body>
 </html>
